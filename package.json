@@ -1,15 +1,36 @@
 {
-  "name": "discord-bot-railway",
-  "version": "1.0.0",
-  "description": "Bot de Discord listo para desplegar en Railway",
-  "main": "index.js",
-  "scripts": {
-    "start": "node index.js"
-  },
+  "name": "tiktok-growth-bot",
+  "version": "3.0.0",
+  "description": "TikTok Growth Bot 3.0 para Discord",
+  "private": true,
+  "main": "dist/index.js",
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "prisma generate && tsc -p tsconfig.json",
+    "start": "prisma migrate deploy && node dist/index.js",
+    "dev": "tsx watch src/index.ts",
+    "migrate": "prisma migrate deploy",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "backup": "node dist/scripts/backup.js",
+    "restore": "node dist/scripts/restore.js"
   },
   "dependencies": {
-    "discord.js": "^14.19.3"
-  }
+    "@prisma/client": "^6.19.3",
+    "discord.js": "^14.29.0",
+    "luxon": "^3.7.2",
+    "pino": "^9.14.0",
+    "prisma": "^6.19.3",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/luxon": "^3.7.6",
+    "@types/node": "^22.20.8",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "type": "module"
 }
