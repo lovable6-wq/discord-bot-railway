@@ -12,6 +12,7 @@ export interface ChannelSpec {
   key: string;
   access: Access;
   topic: string;
+  label: string;
 }
 
 export interface CategorySpec {
@@ -20,76 +21,80 @@ export interface CategorySpec {
   channels: ChannelSpec[];
 }
 
-const ch = (key: string, access: Access, topic: string): ChannelSpec => ({ key, access, topic });
+/** El nombre visible termina en «・clave», así el instalador lo reconoce aunque se decore. */
+const ch = (key: string, deco: string, access: Access, topic: string): ChannelSpec => {
+  const [icon, han] = deco.split(" ");
+  return { key, access, topic, label: `「${icon}」${han}・${key}` };
+};
 
 export const CATEGORIES: CategorySpec[] = [
   {
     key: "cat-info",
-    name: "INFORMACIÓN",
+    name: "⛩️・資訊・INFORMACIÓN",
     channels: [
-      ch("bienvenida", "public", "Bienvenida a TikTok Growth"),
-      ch("reglas", "public", "Reglas de la comunidad"),
-      ch("anuncios", "public", "Anuncios oficiales"),
-      ch("como-funciona", "public", "Guía de uso"),
-      ch("tutorial-promocionar", "public", "Cómo publicar un TikTok"),
-      ch("preguntas-frecuentes", "public", "Preguntas frecuentes"),
-      ch("estado-del-servidor", "public", "Estado del bot y del servidor"),
+      ch("bienvenida", "👋 歡迎", "public", "Bienvenida a TikTok Growth"),
+      ch("reglas", "📜 規則", "public", "Reglas de la comunidad"),
+      ch("anuncios", "📢 公告", "public", "Anuncios oficiales"),
+      ch("como-funciona", "🧭 指南", "public", "Guía de uso"),
+      ch("tutorial-promocionar", "🎓 教學", "public", "Cómo publicar un TikTok"),
+      ch("preguntas-frecuentes", "❓ 問答", "public", "Preguntas frecuentes"),
+      ch("estado-del-servidor", "📡 狀態", "public", "Estado del bot y del servidor"),
     ],
   },
   {
     key: "cat-panels",
-    name: "PANELES",
+    name: "🎛️・面板・PANELES",
     channels: [
-      ch("panel-de-roles", "readonly", "Gestiona tus roles"),
-      ch("panel-de-notificaciones", "readonly", "Elige tus avisos"),
-      ch("panel-de-promociones", "readonly", "Tus promociones"),
-      ch("panel-de-recompensas", "readonly", "Puntos y clasificación"),
-      ch("panel-de-configuracion", "staff", "Growth Control"),
+      ch("panel-de-roles", "🎭 角色", "readonly", "Gestiona tus roles"),
+      ch("panel-de-notificaciones", "🔔 通知", "readonly", "Elige tus avisos"),
+      ch("panel-de-promociones", "🚀 推廣", "readonly", "Tus promociones"),
+      ch("panel-de-recompensas", "🏆 獎勵", "readonly", "Puntos y clasificación"),
+      ch("panel-de-configuracion", "⚙️ 設定", "staff", "Growth Control"),
     ],
   },
   {
     key: "cat-tiktok",
-    name: "TIKTOK",
+    name: "🎵・抖音・TIKTOK",
     channels: [
-      ch("subir-tiktok", "chat", "Envía aquí el enlace de tu TikTok"),
-      ch("videos-publicados", "readonly", "Vídeos de la comunidad"),
-      ch("videos-destacados", "readonly", "Vídeos destacados"),
-      ch("promociones-especiales", "readonly", "Promociones especiales aprobadas"),
+      ch("subir-tiktok", "📤 上傳", "chat", "Envía aquí el enlace de tu TikTok"),
+      ch("videos-publicados", "🎬 影片", "readonly", "Vídeos de la comunidad"),
+      ch("videos-destacados", "⭐ 精選", "readonly", "Vídeos destacados"),
+      ch("promociones-especiales", "💎 特別", "readonly", "Promociones especiales aprobadas"),
     ],
   },
   {
     key: "cat-boosters",
-    name: "BOOSTERS",
+    name: "💖・贊助・BOOSTERS",
     channels: [
-      ch("beneficios-booster", "booster", "Tus beneficios Booster"),
-      ch("promociones-booster", "booster", "Promociones Booster"),
-      ch("anuncios-booster", "booster", "Anuncios para Boosters"),
+      ch("beneficios-booster", "🎁 福利", "booster", "Tus beneficios Booster"),
+      ch("promociones-booster", "💖 助推", "booster", "Promociones Booster"),
+      ch("anuncios-booster", "📣 快訊", "booster", "Anuncios para Boosters"),
     ],
   },
   {
     key: "cat-community",
-    name: "COMUNIDAD",
+    name: "🏮・社群・COMUNIDAD",
     channels: [
-      ch("conversacion", "chat", "Charla general"),
-      ch("comentarios-constructivos", "chat", "Feedback voluntario y respetuoso"),
+      ch("conversacion", "💬 聊天", "chat", "Charla general"),
+      ch("comentarios-constructivos", "📝 建議", "chat", "Feedback voluntario y respetuoso"),
     ],
   },
   {
     key: "cat-support",
-    name: "SOPORTE",
+    name: "🎫・支援・SOPORTE",
     channels: [
-      ch("crear-ticket", "readonly", "Abre un ticket privado"),
-      ch("tickets-staff", "staff", "Gestión de tickets"),
+      ch("crear-ticket", "🎫 工單", "readonly", "Abre un ticket privado"),
+      ch("tickets-staff", "🧰 客服", "staff", "Gestión de tickets"),
     ],
   },
   {
     key: "cat-security",
-    name: "SEGURIDAD",
+    name: "🛡️・安全・SEGURIDAD",
     channels: [
-      ch("verificacion", "verification", "Verifícate para acceder"),
-      ch("alertas-seguridad", "staff", "Alertas de seguridad"),
-      ch("logs", "logs", "Registro del bot"),
-      ch("logs-staff", "staff", "Acciones del staff"),
+      ch("verificacion", "✅ 驗證", "verification", "Verifícate para acceder"),
+      ch("alertas-seguridad", "🚨 警報", "staff", "Alertas de seguridad"),
+      ch("logs", "📁 紀錄", "logs", "Registro del bot"),
+      ch("logs-staff", "🗂️ 管理", "staff", "Acciones del staff"),
     ],
   },
 ];

@@ -1,3 +1,5 @@
+import { hasLevel, setConfigRole } from "../src/bot/context.js";
+import { MEMES, welcomeCard } from "../src/modules/welcome/card.js";
 import { describe, expect, it } from "vitest";
 import { loadEnv } from "../src/config/env.js";
 import { db, databaseOk } from "../src/database/client.js";
@@ -72,5 +74,26 @@ describe("reinicios y recuperación", () => {
 
   it("exige las variables obligatorias", () => {
     expect(() => loadEnv({})).toThrow("DISCORD_TOKEN, DATABASE_URL");
+  });
+});
+
+describe("rol de configuración y bienvenida", () => {
+  it("con CONFIG_ROLE_ID solo ese rol y el propietario configuran", async () => {
+    const member = (roles: string[], admin = false) =>
+      ({ id: "1", guild: { id: "g-config", ownerId: "2" }, permissions: { has: () => admin }, roles: { cache: { has: (id: string) => roles.includes(id) } } }) as never;
+    setConfigRole("owner-role");
+    try {
+      expect(await hasLevel(member(["owner-role"]), "admin")).toBe(true);
+      expect(await hasLevel(member([], true), "admin")).toBe(false);
+    } finally {
+      setConfigRole(undefined);
+    }
+    expect(await hasLevel(member([], true), "admin")).toBe(true);
+  });
+
+  it("dibuja la tarjeta de bienvenida y trae memes", async () => {
+    const png = await welcomeCard({ name: "Ana 小", avatarUrl: null, memberCount: 3 });
+    expect(png.subarray(1, 4).toString()).toBe("PNG");
+    expect(MEMES.length).toBeGreaterThanOrEqual(6);
   });
 });

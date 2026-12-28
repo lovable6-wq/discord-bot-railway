@@ -5,7 +5,7 @@ import { getSettings } from "../../services/settings.js";
 import type { GuildGateway, GwChannel, GwRole, Overwrite } from "./gateway.js";
 
 const normalize = (name: string) =>
-  name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[\s_]+/g, "-");
+  name.split("・").pop()!.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[\s_]+/g, "-");
 
 export interface Plan {
   missingPermissions: { perm: Perm; reason: string; optional: boolean }[];
@@ -201,6 +201,12 @@ async function runInstall(
       update: { channelId, createdByBot },
     });
 
+  // Solo se renombran los canales del bot o los que conservan el nombre sin decorar
+  const decorate = async (found: { channel: GwChannel; createdByBot: boolean }, label: string, plain: string) => {
+    const { id, name } = found.channel;
+    if (name !== label && (found.createdByBot || name === plain)) await gateway.rename(id, label);
+  };
+
   for (const category of CATEGORIES) {
     let parentId = foundChannels.get(category.key)?.channel.id;
     await attempt(`Categoría ${category.name}`, async () => {
@@ -208,6 +214,8 @@ async function runInstall(
       if (!parentId) {
         parentId = (await gateway.createCategory(category.name)).id;
         createdByBot = true;
+      } else {
+        await decorate(foundChannels.get(category.key)!, category.name, category.name.split("・").pop()!);
       }
       await save(category.key, parentId, createdByBot);
     });
@@ -217,11 +225,12 @@ async function runInstall(
         const found = foundChannels.get(spec.key);
         const overwrites = buildOverwrites(spec.access, ids, { verification: settings.modules.verification, grantable: channelGrantable });
         if (!found) {
-          const channel = await gateway.createText({ name: spec.key, parentId: parentId!, topic: spec.topic, overwrites });
+          const channel = await gateway.createText({ name: spec.label, parentId: parentId!, topic: spec.topic, overwrites });
           await save(spec.key, channel.id, true);
           return;
         }
         await save(spec.key, found.channel.id, found.createdByBot);
+        await decorate(found, spec.label, spec.key);
         if (found.createdByBot || options.applyToExisting) await gateway.setOverwrites(found.channel.id, overwrites);
         else report.warnings.push(`#${spec.key} ya existía: conservé sus permisos.`);
       });

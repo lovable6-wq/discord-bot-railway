@@ -7,6 +7,7 @@ export interface Env {
   logLevel: string;
   timezone: string;
   ownerIds: string[];
+  configRoleId?: string;
   port: number;
 }
 
@@ -24,6 +25,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
     logLevel: source.LOG_LEVEL || "info",
     timezone: source.TIMEZONE || "America/Mexico_City",
     ownerIds: (source.OWNER_IDS ?? "").split(",").map((s) => s.trim()).filter(Boolean),
+    configRoleId: source.CONFIG_ROLE_ID?.trim() || undefined,
     port: Number(source.PORT ?? 8080),
   };
 }

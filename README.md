@@ -40,6 +40,7 @@ No pide **Administrador**. Crear reglas de AutoMod requiere además **Gestionar 
 | `DATABASE_URL` | sí | `${{Postgres.DATABASE_URL}}` |
 | `DISCORD_GUILD_ID` | no | limita el bot a un servidor; vacío = todos en los que esté |
 | `DISCORD_CLIENT_ID` | no | se detecta solo |
+| `CONFIG_ROLE_ID` | no | si se define, solo ese rol y el propietario configuran el bot |
 | `OWNER_IDS` | no | IDs con acceso total, separados por comas |
 | `TIMEZONE` | no | `America/Mexico_City` por defecto |
 | `LOG_LEVEL`, `NODE_ENV` | no | `info`, `production` |
@@ -57,6 +58,8 @@ Comandos: `/setup`, `/panel`, `/help`, `/status`, `/sync`, `/emergency`. Los bot
 Administradores: propietario, permiso Administrador, `OWNER_IDS` o rol **Administrador**. **Moderador** y **Staff** atienden tickets, reportes y validaciones.
 
 ## 4. Cómo se comporta
+
+- **Bienvenida:** tarjeta con la foto de perfil, un meme al azar de `assets/memes` (CC0, ver `assets/CREDITS.md`) y un sticker del servidor.
 
 - **Promociones:** 2 min de espera y 4 cada 8 h por defecto; un vídeo no se publica dos veces. Las destacadas requieren consentimiento del creador y aprobación de un administrador.
 - **Boosters:** rol y beneficios automáticos; el historial se conserva.
