@@ -46,6 +46,9 @@ export class FakeGuild implements GuildGateway {
     this.created.channels++;
     return channel;
   }
+  async rename(channelId: string, name: string) {
+    this.channelList.find((c) => c.id === channelId)!.name = name;
+  }
   async setOverwrites(channelId: string, overwrites: Overwrite[]) {
     this.overwrites.set(channelId, overwrites);
   }

@@ -113,7 +113,7 @@ export async function applyLevel(guild: Guild, level: SecurityLevel, actorId: st
   return `Nivel de seguridad: **${LEVELS[level]}**.${note}`;
 }
 
-async function createAutomodRules(guild: Guild): Promise<string> {
+export async function createAutomodRules(guild: Guild): Promise<string> {
   if (!guild.members.me!.permissions.has("ManageGuild")) {
     return "AutoMod requiere que el bot tenga **Gestionar servidor**, que no pide por defecto. Concédelo temporalmente y vuelve a pulsar, o crea las reglas en Ajustes del servidor → AutoMod.";
   }

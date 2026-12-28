@@ -33,5 +33,6 @@ export interface GuildGateway {
   orderRoles(idsFromTop: string[]): Promise<void>;
   createCategory(name: string): Promise<GwChannel>;
   createText(input: { name: string; parentId: string; topic: string; overwrites: Overwrite[] }): Promise<GwChannel>;
+  rename(channelId: string, name: string): Promise<void>;
   setOverwrites(channelId: string, overwrites: Overwrite[]): Promise<void>;
 }

@@ -1,6 +1,6 @@
 import { Client, Events, Options, Partials } from "discord.js";
 import { loadEnv } from "./config/env.js";
-import { setOwnerIds } from "./bot/context.js";
+import { setConfigRole, setOwnerIds } from "./bot/context.js";
 import { startHealthServer } from "./bot/health.js";
 import { detectIntents, intentState } from "./bot/intents.js";
 import { buildJobs } from "./bot/jobs.js";
@@ -15,6 +15,7 @@ import { logger } from "./utils/logger.js";
 async function main(): Promise<void> {
   const env = loadEnv();
   setOwnerIds(env.ownerIds);
+  setConfigRole(env.configRoleId);
   registerAllRoutes();
 
   let client: Client | undefined;

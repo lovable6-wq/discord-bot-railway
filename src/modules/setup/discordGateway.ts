@@ -62,6 +62,9 @@ export function discordGateway(guild: Guild): GuildGateway {
         }),
       );
     },
+    async rename(channelId, name) {
+      await guild.channels.edit(channelId, { name, reason: "TikTok Growth: decoración" });
+    },
     async setOverwrites(channelId, overwrites) {
       const channel = await guild.channels.fetch(channelId);
       if (!channel || channel.isThread() || !("permissionOverwrites" in channel)) return;
