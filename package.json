@@ -1,37 +1,38 @@
 {
-  "name": "tiktok-growth-bot",
-  "version": "3.0.0",
-  "description": "TikTok Growth Bot 3.0 para Discord",
+  "name": "nox-crew-bot",
+  "version": "1.0.0",
+  "description": "Bot de Discord de la comunidad NOX CREW",
   "private": true,
-  "main": "dist/index.js",
+  "type": "module",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22"
   },
   "scripts": {
     "build": "prisma generate && tsc -p tsconfig.json",
-    "start": "prisma migrate deploy && node dist/index.js",
+    "start": "node dist/index.js",
     "dev": "tsx watch src/index.ts",
     "migrate": "prisma migrate deploy",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "register": "node dist/commands/register.js",
     "test": "vitest run",
-    "backup": "node dist/scripts/backup.js",
-    "restore": "node dist/scripts/restore.js"
+    "lint": "eslint . && prettier --check \"src/**/*.ts\" \"tests/**/*.ts\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@napi-rs/canvas": "^1.2.1",
     "@prisma/client": "^6.19.3",
     "discord.js": "^14.29.0",
-    "luxon": "^3.7.2",
+    "node-cron": "^4.7.0",
     "pino": "^9.14.0",
     "prisma": "^6.19.3",
     "zod": "^3.25.76"
   },
   "devDependencies": {
-    "@types/luxon": "^3.7.6",
+    "@eslint/js": "^9.39.5",
     "@types/node": "^22.20.8",
+    "eslint": "^9.39.5",
+    "prettier": "^3.10.3",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3",
+    "typescript-eslint": "^8.79.0",
     "vitest": "^5.1.2"
-  },
-  "type": "module"
+  }
 }
