@@ -1,0 +1,347 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  guildId       String
+  userId        String
+  tiktokProfile String?
+  joinedAt      DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@id([guildId, userId])
+  @@map("users")
+}
+
+model ServerSettings {
+  guildId         String    @id
+  data            Json
+  securityLevel   String    @default("NORMAL")
+  securitySince   DateTime?
+  installedAt     DateTime?
+  lastSyncAt      DateTime?
+  updatedAt       DateTime  @updatedAt
+
+  @@map("server_settings")
+}
+
+model RoleConfig {
+  guildId      String
+  key          String
+  roleId       String
+  createdByBot Boolean @default(false)
+
+  @@id([guildId, key])
+  @@map("roles_config")
+}
+
+model ChannelConfig {
+  guildId      String
+  key          String
+  channelId    String
+  createdByBot Boolean @default(false)
+
+  @@id([guildId, key])
+  @@map("channels_config")
+}
+
+model Promotion {
+  id             Int                @id @default(autoincrement())
+  guildId        String
+  userId         String
+  url            String
+  videoKey       String
+  /// Clave anti-duplicados: nula cuando la publicación ya no bloquea el vídeo
+  activeKey      String?
+  type           String             @default("NORMAL")
+  status         String             @default("PENDING")
+  channelId      String?
+  messageId      String?
+  authorizedById String?
+  publishedAt    DateTime?
+  expiresAt      DateTime?
+  createdAt      DateTime           @default(now())
+  history        PromotionHistory[]
+
+  @@unique([guildId, activeKey])
+  @@index([guildId, userId, createdAt])
+  @@index([guildId, status])
+  @@map("promotions")
+}
+
+model PromotionHistory {
+  id          Int       @id @default(autoincrement())
+  promotionId Int
+  action      String
+  actorId     String?
+  detail      String?
+  createdAt   DateTime  @default(now())
+  promotion   Promotion @relation(fields: [promotionId], references: [id])
+
+  @@index([promotionId])
+  @@map("promotion_history")
+}
+
+model PromotionCooldown {
+  guildId        String
+  userId         String
+  lastSubmitted  DateTime
+
+  @@id([guildId, userId])
+  @@map("promotion_cooldowns")
+}
+
+model Booster {
+  id        Int       @id @default(autoincrement())
+  guildId   String
+  userId    String
+  startedAt DateTime
+  endedAt   DateTime?
+  /// Igual al userId mientras el impulso está activo; evita dos activos a la vez
+  activeKey String?
+
+  @@unique([guildId, activeKey])
+  @@index([guildId, userId])
+  @@map("boosters")
+}
+
+model BoosterBenefit {
+  guildId String
+  key     String
+  enabled Boolean @default(true)
+  value   Int     @default(0)
+
+  @@id([guildId, key])
+  @@map("booster_benefits")
+}
+
+model BoosterClaim {
+  id          Int      @id @default(autoincrement())
+  guildId     String
+  userId      String
+  benefit     String
+  promotionId Int?
+  createdAt   DateTime @default(now())
+
+  @@index([guildId, userId, benefit, createdAt])
+  @@map("booster_claims")
+}
+
+model Ticket {
+  id          Int                @id @default(autoincrement())
+  guildId     String
+  userId      String
+  category    String
+  channelId   String?
+  status      String             @default("OPEN")
+  priority    Boolean            @default(false)
+  openKey     String?
+  claimedById String?
+  closedById  String?
+  closeReason String?
+  openedAt    DateTime           @default(now())
+  closedAt    DateTime?
+  messages    TicketMessage[]
+  transcripts TicketTranscript[]
+
+  @@unique([guildId, openKey])
+  @@index([guildId, status])
+  @@index([channelId])
+  @@map("tickets")
+}
+
+model TicketMessage {
+  messageId String   @id
+  ticketId  Int
+  authorId  String
+  authorTag String
+  content   String
+  createdAt DateTime @default(now())
+  ticket    Ticket   @relation(fields: [ticketId], references: [id])
+
+  @@index([ticketId, createdAt])
+  @@map("ticket_messages")
+}
+
+model TicketTranscript {
+  id        Int      @id @default(autoincrement())
+  ticketId  Int
+  createdBy String
+  content   String
+  createdAt DateTime @default(now())
+  ticket    Ticket   @relation(fields: [ticketId], references: [id])
+
+  @@map("ticket_transcripts")
+}
+
+/// Libro mayor de puntos: no se borran filas, se corrige con movimientos compensatorios
+model PointsHistory {
+  id           Int       @id @default(autoincrement())
+  guildId      String
+  userId       String
+  kind         String
+  amount       Int
+  status       String    @default("APPROVED")
+  note         String?
+  weekKey      String
+  sourceKey    String?
+  reversalOfId Int?      @unique
+  reviewerId   String?
+  createdAt    DateTime  @default(now())
+  reviewedAt   DateTime?
+
+  @@unique([guildId, sourceKey])
+  @@index([guildId, weekKey, status])
+  @@index([guildId, userId])
+  @@map("points_history")
+}
+
+model WeeklyRanking {
+  guildId  String
+  weekKey  String
+  userId   String
+  points   Int
+  position Int
+
+  @@id([guildId, weekKey, userId])
+  @@map("weekly_rankings")
+}
+
+model WeeklyWinner {
+  id        Int          @id @default(autoincrement())
+  guildId   String
+  weekKey   String
+  attempt   Int
+  userId    String
+  points    Int
+  tiedIds   String[]
+  createdAt DateTime     @default(now())
+  claim     RewardClaim?
+
+  @@unique([guildId, weekKey, attempt])
+  @@map("weekly_winners")
+}
+
+model Reward {
+  id          Int           @id @default(autoincrement())
+  guildId     String
+  key         String
+  description String
+  claims      RewardClaim[]
+
+  @@unique([guildId, key])
+  @@map("rewards")
+}
+
+model RewardClaim {
+  id          Int          @id @default(autoincrement())
+  guildId     String
+  rewardId    Int
+  winnerId    Int          @unique
+  userId      String
+  status      String       @default("PENDING")
+  expiresAt   DateTime
+  claimedAt   DateTime?
+  promotionId Int?
+  notifiedAt  DateTime?
+  reward      Reward       @relation(fields: [rewardId], references: [id])
+  winner      WeeklyWinner @relation(fields: [winnerId], references: [id])
+
+  @@index([status, expiresAt])
+  @@map("reward_claims")
+}
+
+model SecurityEvent {
+  id        Int      @id @default(autoincrement())
+  guildId   String
+  type      String
+  severity  String
+  userId    String?
+  detail    String
+  status    String   @default("OPEN")
+  refId     String?
+  createdAt DateTime @default(now())
+
+  @@index([guildId, createdAt])
+  @@map("security_events")
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  guildId   String
+  actorId   String?
+  action    String
+  result    String   @default("OK")
+  resource  String?
+  context   Json?
+  createdAt DateTime @default(now())
+
+  @@index([guildId, createdAt])
+  @@map("audit_logs")
+}
+
+model Integration {
+  guildId   String
+  key       String
+  selected  Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+
+  @@id([guildId, key])
+  @@map("integrations")
+}
+
+model ScheduledJob {
+  name        String    @id
+  nextRunAt   DateTime
+  lockedUntil DateTime?
+  lastRunAt   DateTime?
+  lastError   String?
+
+  @@map("scheduled_jobs")
+}
+
+model PanelMessage {
+  guildId   String
+  key       String
+  channelId String
+  messageId String
+
+  @@id([guildId, key])
+  @@map("panel_messages")
+}
+
+model TutorialSetting {
+  guildId   String
+  key       String
+  title     String
+  body      String
+  updatedAt DateTime @updatedAt
+
+  @@id([guildId, key])
+  @@map("tutorial_settings")
+}
+
+model AnnouncementHistory {
+  id           Int       @id @default(autoincrement())
+  guildId      String
+  type         String
+  channelKey   String
+  title        String
+  body         String
+  mention      String    @default("NONE")
+  status       String    @default("DRAFT")
+  authorId     String
+  approvedById String?
+  messageId    String?
+  createdAt    DateTime  @default(now())
+  publishedAt  DateTime?
+
+  @@index([guildId, status, publishedAt])
+  @@map("announcement_history")
+}
