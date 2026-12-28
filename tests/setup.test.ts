@@ -40,6 +40,7 @@ describe("instalación", () => {
     expect(report.createChannels).not.toContain("reglas");
     expect(report.createRoles).not.toContain("Staff");
     expect(guild.overwrites.has(mine.id)).toBe(false);
+    expect(mine.name).toBe("「📜」規則・reglas");
     await install(guild, { actorId: null, applyToExisting: true });
     expect(guild.overwrites.has(mine.id)).toBe(true);
   });
@@ -47,7 +48,7 @@ describe("instalación", () => {
   it("recrea solo un canal borrado", async () => {
     const guild = new FakeGuild();
     await install(guild, { actorId: null });
-    guild.channelList = guild.channelList.filter((c) => c.name !== "logs");
+    guild.channelList = guild.channelList.filter((c) => !c.name.endsWith("・logs"));
     expect((await planInstall(guild)).createChannels).toEqual(["logs"]);
     await install(guild, { actorId: null });
     expect(guild.created.channels).toBe(35);

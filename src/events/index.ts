@@ -5,7 +5,7 @@ import { runCommand } from "../commands/index.js";
 import { db } from "../database/client.js";
 import { getSettings, isInstalled } from "../services/settings.js";
 import { logger } from "../utils/logger.js";
-import { button, embed, fail, row } from "../utils/ui.js";
+import { embed, fail } from "../utils/ui.js";
 import { syncBooster } from "../modules/boosters/handlers.js";
 import { setBoostState } from "../modules/boosters/service.js";
 import { onUploadMessage } from "../modules/promotions/handlers.js";
@@ -13,8 +13,8 @@ import { sendApprovalRequest } from "../modules/promotions/ui.js";
 import { answerConsent } from "../modules/promotions/service.js";
 import { onAuditEntry, onJoin, screenMessage } from "../modules/security/handlers.js";
 import { setupPanel } from "../modules/setup/handlers.js";
+import { welcomeMessage } from "../modules/welcome/message.js";
 import { onTicketMessage } from "../modules/tickets/handlers.js";
-import { withChannelLinks } from "../modules/tutorials/content.js";
 
 export function registerEvents(client: Client, allowed: (guildId: string) => boolean): void {
   const guard = (name: string, fn: () => Promise<unknown>) => void fn().catch((error) => logger.error({ err: error, event: name }, "Error en evento"));
@@ -75,9 +75,8 @@ export function registerEvents(client: Client, allowed: (guildId: string) => boo
       if (!(await isInstalled(member.guild.id)) || !settings.modules.welcome || member.user.bot) return;
       const channel = await findChannel(member.guild, "bienvenida");
       if (!channel || !("send" in channel)) return;
-      // Un único mensaje en el canal, sin mensajes privados
-      const text = await withChannelLinks(member.guild.id, `Lee <#reglas>, verifícate en <#verificacion>, elige roles en <#panel-de-roles> y publica en <#subir-tiktok>. Guía completa en <#como-funciona>.`);
-      await channel.send({ content: `¡Hola ${member}!`, embeds: [embed("Bienvenida", text)], components: [row(button("tut:show:como-funciona", "Empezar", "Primary"))], allowedMentions: { users: [member.id] } });
+      // Sin mensajes privados
+      await channel.send(await welcomeMessage(member));
       if (!settings.modules.verification) {
         const role = await findRole(member.guild, "member");
         if (role) await member.roles.add(role);

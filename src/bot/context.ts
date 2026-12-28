@@ -8,6 +8,12 @@ export const setOwnerIds = (ids: string[]) => {
   ownerIds = ids;
 };
 
+let configRoleId: string | undefined;
+/** Si se define, solo ese rol (y el propietario) puede configurar el bot. */
+export const setConfigRole = (id: string | undefined) => {
+  configRoleId = id;
+};
+
 export type Level = "member" | "staff" | "approver" | "admin";
 
 export async function roleId(guildId: string, key: string): Promise<string | undefined> {
@@ -37,15 +43,16 @@ export async function findRole(guild: Guild, key: string): Promise<Role | null> 
 }
 
 export function isOwner(member: GuildMember): boolean {
-  return ownerIds.includes(member.id) || member.id === member.guild.ownerId || member.permissions.has("Administrator");
+  if (ownerIds.includes(member.id) || member.id === member.guild.ownerId) return true;
+  return configRoleId ? member.roles.cache.has(configRoleId) : member.permissions.has("Administrator");
 }
 
 export async function hasLevel(member: GuildMember, level: Level): Promise<boolean> {
   if (level === "member" || isOwner(member)) return true;
   const rows = await db.roleConfig.findMany({ where: { guildId: member.guild.id, key: { in: ["admin", "moderator", "staff"] } } });
   const has = (key: string) => rows.some((r) => r.key === key && member.roles.cache.has(r.roleId));
-  if (has("admin")) return true;
-  if (level === "staff") return has("moderator") || has("staff");
+  if (has("admin") && !(configRoleId && level === "admin")) return true;
+  if (level === "staff") return has("admin") || has("moderator") || has("staff");
   if (level === "approver") {
     const { mentions } = await getSettings(member.guild.id);
     return mentions.approverRoleIds.some((id) => member.roles.cache.has(id));
