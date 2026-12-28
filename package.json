@@ -1,0 +1,15 @@
+{
+  "name": "discord-bot-railway",
+  "version": "1.0.0",
+  "description": "Bot de Discord listo para desplegar en Railway",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "discord.js": "^14.19.3"
+  }
+}
